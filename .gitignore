@@ -1,0 +1,37 @@
+# Dépendances et fichiers générés
+node_modules/
+dist/
+dev-dist/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# Secrets et configuration locale
+.env
+.env.*
+*.local
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Documents et données personnels : ne jamais publier
+PLAN.md
+.claude/
+CLAUDE.local.md
+exports/
+*.backup.json
+stockapp-export*.json
+
+# Journaux
+*.log
+logs/
+
+# Éditeurs et systèmes
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+/docs

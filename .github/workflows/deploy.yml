@@ -1,0 +1,81 @@
+name: Déploiement
+
+# main -> /stockapp/app/ (production), dev -> /stockapp/dev/ (essais).
+# Chaque branche ne remplace que son dossier dans gh-pages.
+on:
+  push:
+    branches: [main, dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Construire
+        env:
+          FOLDER: ${{ github.ref_name == 'main' && 'app' || 'dev' }}
+          VITE_CHANNEL: ${{ github.ref_name == 'main' && 'production' || 'preview' }}
+        run: |
+          export BASE_PATH="/${GITHUB_REPOSITORY#*/}/${FOLDER}/"
+          export VITE_APP_VERSION="${GITHUB_SHA::7}"
+          npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: dist
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: dist
+      - name: Publier dans gh-pages
+        env:
+          FOLDER: ${{ github.ref_name == 'main' && 'app' || 'dev' }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+
+          publish() {
+            rm -rf site
+            if ! git clone --quiet --depth 1 --branch gh-pages "$remote" site; then
+              git init --quiet --initial-branch gh-pages site
+              git -C site remote add origin "$remote"
+            fi
+            rm -rf "site/$FOLDER" &&
+              mkdir -p "site/$FOLDER" &&
+              cp -r dist/. "site/$FOLDER/" &&
+              touch site/.nojekyll &&
+              git -C site config user.name 'github-actions[bot]' &&
+              git -C site config user.email '41898282+github-actions[bot]@users.noreply.github.com' &&
+              git -C site add --all || return 1
+            git -C site diff --cached --quiet && return 0
+            git -C site commit --quiet -m "Publie $FOLDER depuis ${GITHUB_SHA::7}" &&
+              git -C site push --quiet origin gh-pages
+          }
+
+          # Second essai si l'autre branche a publié au même moment.
+          publish || publish

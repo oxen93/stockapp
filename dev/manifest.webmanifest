@@ -1,0 +1,1 @@
+{"name":"Stockapp test","short_name":"Stockapp test","start_url":"/stockapp/dev/","display":"standalone","background_color":"#f4f6f3","theme_color":"#1f6f4a","lang":"fr","scope":"/stockapp/dev/","id":"/stockapp/dev/","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}

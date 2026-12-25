@@ -1,7 +1,4 @@
-export interface Duration {
-  value: number;
-  unit: 'day' | 'month';
-}
+import type { Duration } from '../domain/types';
 
 export interface FoundProduct {
   name?: string;

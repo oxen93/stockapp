@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildShortcutUrl, formatDue } from './reminders';
-
-describe('formatDue', () => {
-  it('utilise l’heure locale sur deux chiffres', () => {
-    expect(formatDue(new Date(2027, 0, 5, 8, 3))).toBe('2027-01-05 08:03');
-  });
-});
+import { buildShortcutUrl } from './reminders';
 
 describe('buildShortcutUrl', () => {
   it('transmet le JSON sans perte, caractères spéciaux compris', () => {

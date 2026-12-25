@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import styles from '../App.module.css';
-import { buildShortcutUrl, formatDue, type Reminder } from '../lib/reminders';
+import { toLocalDateTime } from '../domain/dates';
+import { buildShortcutUrl, type Reminder } from '../lib/reminders';
 
 const MINUTE = 60_000;
 
 function inFiveMinutes(): string {
-  return formatDue(new Date(Date.now() + 5 * MINUTE)).replace(' ', 'T');
+  return toLocalDateTime(new Date(Date.now() + 5 * MINUTE)).replace(' ', 'T');
 }
 
 /** 100 rappels, un par jour à partir de demain 18 h, pour tester la longueur de l'URL. */
@@ -14,7 +15,7 @@ function hundredReminders(): Reminder[] {
     const date = new Date();
     date.setDate(date.getDate() + index + 1);
     date.setHours(18, 0, 0, 0);
-    return { title: `Test ${index + 1} : produit × 2, à consommer jusqu'au 28/12`, due: formatDue(date) };
+    return { title: `Test ${index + 1} : produit × 2, à consommer jusqu'au 28/12`, due: toLocalDateTime(date) };
   });
 }
 

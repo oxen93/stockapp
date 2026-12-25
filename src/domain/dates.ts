@@ -35,6 +35,18 @@ export function addMonths(date: LocalDate, months: number): LocalDate {
   return sameDay < last ? sameDay : last;
 }
 
+/** Nombre de jours de `from` à `to`, négatif si `to` est passé. */
+export function daysBetween(from: LocalDate, to: LocalDate): number {
+  return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+}
+
+/** Refuse les dates mal écrites et les jours qui n'existent pas, comme le 30 février. */
+export function isLocalDate(value: unknown): value is LocalDate {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value);
+  return !Number.isNaN(date.getTime()) && format(date) === value;
+}
+
 export function addDuration(date: LocalDate, { value, unit }: Duration): LocalDate {
   return unit === 'month' ? addMonths(date, value) : addDays(date, value);
 }

@@ -1,13 +1,17 @@
 :root {
   color-scheme: light dark;
-  --background: #f4f6f3;
+  --background: #f1f4f0;
   --card: #ffffff;
   --text: #17211b;
   --muted: #56635b;
   --line: #d5dcd6;
   --accent: #1f6f4a;
   --on-accent: #ffffff;
-  font: 100%/1.45 -apple-system, system-ui, sans-serif;
+  --urgent: #8f4f00;
+  --expired: #b3261e;
+  --on-expired: #ffffff;
+  font: 100%/1.4 -apple-system, system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -19,6 +23,9 @@
     --line: #35403a;
     --accent: #7fd0a5;
     --on-accent: #0c1f15;
+    --urgent: #f2b84b;
+    --expired: #ffb4ab;
+    --on-expired: #3b0906;
   }
 }
 
@@ -30,6 +37,40 @@ body {
   margin: 0;
   background: var(--background);
   color: var(--text);
+}
+
+h1,
+h2,
+p,
+ul,
+dl,
+dd,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+h1 {
+  font-size: 1.625rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  font-size: 1.125rem;
+}
+
+ul {
+  list-style: none;
+}
+
+fieldset {
+  min-width: 0;
+  border: 0;
+}
+
+a {
+  color: var(--accent);
 }
 
 /* 16 px minimum : en dessous, Safari zoome à la saisie. */
@@ -52,12 +93,24 @@ select {
   color: inherit;
 }
 
+/* Safari centre les dates et réduit le champ quand il est vide. */
+input[type='date'],
+input[type='month'] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input::-webkit-date-and-time-value {
+  text-align: left;
+}
+
 button {
   padding: 0 1rem;
   border: 1px solid var(--accent);
   background: var(--accent);
   color: var(--on-accent);
   font-weight: 600;
+  touch-action: manipulation;
 }
 
 button:disabled {

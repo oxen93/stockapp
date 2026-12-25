@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, addDuration, addMonths, lastDayOfMonth, toLocalDate, toLocalDateTime } from './dates';
+import {
+  addDays,
+  addDuration,
+  addMonths,
+  daysBetween,
+  isLocalDate,
+  lastDayOfMonth,
+  toLocalDate,
+  toLocalDateTime,
+} from './dates';
 
 describe('addDays', () => {
   it.each([
@@ -33,6 +42,23 @@ describe('addDuration', () => {
   it('distingue les jours et les mois', () => {
     expect(addDuration('2027-01-31', { value: 1, unit: 'day' })).toBe('2027-02-01');
     expect(addDuration('2027-01-31', { value: 1, unit: 'month' })).toBe('2027-02-28');
+  });
+});
+
+describe('daysBetween', () => {
+  it('compte les jours, changements d’heure compris', () => {
+    expect(daysBetween('2026-12-25', '2026-12-28')).toBe(3);
+    expect(daysBetween('2026-12-25', '2026-12-20')).toBe(-5);
+    expect(daysBetween('2027-03-27', '2027-03-29')).toBe(2);
+  });
+});
+
+describe('isLocalDate', () => {
+  it('n’accepte que des jours réels au bon format', () => {
+    expect(isLocalDate('2028-02-29')).toBe(true);
+    for (const value of ['2027-02-29', '2027-13-01', '2027-1-1', '28/12/2026', '', null, 20261228]) {
+      expect(isLocalDate(value)).toBe(false);
+    }
   });
 });
 

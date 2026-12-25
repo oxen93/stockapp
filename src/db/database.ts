@@ -9,6 +9,9 @@ export function databaseName(channel: string | undefined): string {
   return channel === 'production' ? 'stockapp' : 'stockapp-dev';
 }
 
+/** Numéro du dernier `version(n)` ci-dessous, inscrit dans les sauvegardes. */
+export const SCHEMA_VERSION = 1;
+
 const DEFAULT_LOCATIONS = [
   { name: 'Frigo', reminderLeadDays: 1 },
   { name: 'Congélo', reminderLeadDays: 7 },
@@ -25,7 +28,8 @@ export class StockDatabase extends Dexie {
   constructor(name: string) {
     super(name);
 
-    // Ne jamais modifier une version déjà déployée : ajouter version(n + 1) et son upgrade().
+    // Ne jamais modifier une version déjà déployée : ajouter version(n + 1) et son upgrade(),
+    // augmenter SCHEMA_VERSION, et compléter migration.test.ts et la lecture des sauvegardes.
     this.version(1).stores({
       products: 'id, &barcode',
       items: 'id, productId, locationId',

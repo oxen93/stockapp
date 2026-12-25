@@ -1,6 +1,6 @@
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { defineConfig } from 'vitest/config';
 
 // Fournis par le déploiement. En local : racine du serveur et version de test.
 const base = process.env.BASE_PATH ?? '/';
@@ -9,6 +9,8 @@ const appName = isProduction ? 'Stockapp' : 'Stockapp test';
 
 export default defineConfig({
   base,
+  // IndexedDB simulée, à charger avant Dexie.
+  test: { setupFiles: ['fake-indexeddb/auto'] },
   plugins: [
     react(),
     {

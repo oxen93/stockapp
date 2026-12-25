@@ -1,68 +1,71 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useRegisterSW } from 'virtual:pwa-register/react';
-import styles from './App.module.css';
-import { LookupTest, type Scanned } from './components/LookupTest';
-import { ReminderTest } from './components/ReminderTest';
-import { ScanTest } from './components/ScanTest';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useRoute, type Route } from './router';
+import { HomeScreen } from './screens/HomeScreen';
+import { ItemScreen } from './screens/ItemScreen';
+import { LocationsScreen } from './screens/LocationsScreen';
+import { ScanScreen } from './screens/ScanScreen';
+import { SettingsScreen } from './screens/SettingsScreen';
+import { TabBar } from './ui/TabBar';
+import { ToastProvider } from './ui/Toast';
+import styles from './ui/ui.module.css';
+import { useAppUpdate, type AppUpdate } from './useAppUpdate';
+import { StockContext, useStockData } from './useStock';
 
-function useOnline(): boolean {
-  const [online, setOnline] = useState(navigator.onLine);
+/** Les deux listes retrouvent leur position au retour, les autres écrans partent du haut. */
+function useScrollPosition(screen: Route['screen'], loaded: boolean) {
+  const positions = useRef<Partial<Record<Route['screen'], number>>>({});
+  useLayoutEffect(() => {
+    if (loaded) window.scrollTo(0, positions.current[screen] ?? 0);
+  }, [screen, loaded]);
   useEffect(() => {
-    const update = () => setOnline(navigator.onLine);
-    window.addEventListener('online', update);
-    window.addEventListener('offline', update);
-    return () => {
-      window.removeEventListener('online', update);
-      window.removeEventListener('offline', update);
+    if (screen !== 'home' && screen !== 'locations') return;
+    const save = () => {
+      positions.current[screen] = window.scrollY;
     };
-  }, []);
-  return online;
+    window.addEventListener('scroll', save, { passive: true });
+    return () => window.removeEventListener('scroll', save);
+  }, [screen]);
 }
 
-/** Vrai dès qu'un service worker actif sert l'app, donc qu'elle s'ouvre hors ligne. */
-function useOfflineReady(): boolean {
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    void navigator.serviceWorker?.ready.then(() => setReady(true));
-  }, []);
-  return ready;
+function Screen({ route, update }: { route: Route; update: AppUpdate }) {
+  switch (route.screen) {
+    case 'home':
+      return <HomeScreen />;
+    case 'locations':
+      return <LocationsScreen />;
+    case 'scan':
+      return <ScanScreen />;
+    case 'settings':
+      return <SettingsScreen update={update} />;
+    case 'item':
+      return <ItemScreen key={route.id} id={route.id} />;
+  }
 }
 
 export function App() {
-  const [scanned, setScanned] = useState<Scanned>();
-  const online = useOnline();
-  const offlineReady = useOfflineReady();
-  const installed = window.matchMedia('(display-mode: standalone)').matches;
-  const {
-    needRefresh: [needRefresh],
-    updateServiceWorker,
-  } = useRegisterSW();
+  const route = useRoute();
+  const stock = useStockData();
+  const update = useAppUpdate();
+  useScrollPosition(route.screen, Boolean(stock));
+  if (!stock) return null;
 
-  const onCode = useCallback((code: string) => setScanned({ code }), []);
+  // Pas de bandeau sur les écrans de saisie : la mise à jour recharge l'app.
+  const canUpdate = update.available && route.screen !== 'scan' && route.screen !== 'item';
 
   return (
-    <main className={styles.page}>
-      <header>
-        <h1>Stockapp, page de test</h1>
-        <ul className={styles.badges}>
-          <li>{online ? 'En ligne' : 'Hors ligne'}</li>
-          <li>{installed ? 'Installée' : 'Dans le navigateur'}</li>
-          <li>{offlineReady ? 'Prête pour le mode avion' : 'Pas encore prête hors ligne'}</li>
-        </ul>
-      </header>
-
-      {needRefresh && (
-        <div className={styles.banner} role="status">
-          Nouvelle version disponible
-          <button onClick={() => void updateServiceWorker(true)}>Mettre à jour</button>
-        </div>
-      )}
-
-      <ScanTest onCode={onCode} />
-      <LookupTest scanned={scanned} />
-      <ReminderTest />
-
-      <footer>Version {import.meta.env.VITE_APP_VERSION ?? 'locale'}</footer>
-    </main>
+    <StockContext value={stock}>
+      <ToastProvider>
+        <main className={styles.page}>
+          {canUpdate && (
+            <div className={styles.banner}>
+              <strong>Nouvelle version disponible</strong>
+              <button onClick={update.install}>Mettre à jour</button>
+            </div>
+          )}
+          <Screen route={route} update={update} />
+        </main>
+        <TabBar current={route.screen} />
+      </ToastProvider>
+    </StockContext>
   );
 }

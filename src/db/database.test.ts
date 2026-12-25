@@ -1,20 +1,6 @@
-import 'fake-indexeddb/auto';
-import Dexie from 'dexie';
-import { afterEach, describe, expect, it } from 'vitest';
-import { databaseName, StockDatabase } from './database';
-
-const opened: StockDatabase[] = [];
-
-function open(name = 'test'): StockDatabase {
-  const database = new StockDatabase(name);
-  opened.push(database);
-  return database;
-}
-
-afterEach(async () => {
-  opened.splice(0).forEach((database) => database.close());
-  await Promise.all((await Dexie.getDatabaseNames()).map((name) => Dexie.delete(name)));
-});
+import { describe, expect, it } from 'vitest';
+import { databaseName } from './database';
+import { openTestDatabase as open } from './testing';
 
 describe('databaseName', () => {
   it('réserve la base réelle à la production', () => {
